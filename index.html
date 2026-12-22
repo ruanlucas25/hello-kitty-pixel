@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Hello Kitty Pixel Art Animada</title>
+<style>
+  html,body{margin:0;height:100%;overflow:hidden;background:#120a24}
+  canvas{display:block;width:100vw;height:100vh;image-rendering:pixelated}
+</style>
+</head>
+<body>
+<canvas id="kittyCanvas"></canvas>
+<script>
+  const canvas = document.getElementById('kittyCanvas');
+  const ctx = canvas.getContext('2d');
+  let W,H;
+  function resize(){W=canvas.width=innerWidth;H=canvas.height=innerHeight;}
+  resize(); addEventListener('resize',resize);
+
+  const cores = {
+    'B': '#000000',
+    'W': '#FFFFFF',
+    'R': '#FF1A53',
+    'P': '#FF80AB',
+    'Y': '#FFD700',
+    '.': null
+  };
+
+  const frameAberto = [
+    "................",
+    "..BB........BB..",
+    ".BWWB......BWWB.",
+    ".BWWWB.RR.BWWWB.",
+    ".BWWWWBRRBWWWWB.",
+    ".BWWWWRPPRWWWWB.",
+    ".BWWWWBRRBWWWWB.",
+    "BWWWWWWBBWWWWWWB",
+    "BWWWWWWWWWWWWWWB",
+    "BBWWBWWWWWWBWWBB",
+    "BWWWBWWYYWWBWWWB",
+    "BBWWWWWWWWWWWWBB",
+    ".BWWWWWWWWWWWWB.",
+    "..BBBBBBBBBBBB..",
+    "................",
+    "................"
+  ];
+
+  const framePiscando = [
+    "................",
+    "..BB........BB..",
+    ".BWWB......BWWB.",
+    ".BWWWB.RR.BWWWB.",
+    ".BWWWWBRRBWWWWB.",
+    ".BWWWWRPPRWWWWB.",
+    ".BWWWWBRRBWWWWB.",
+    "BWWWWWWBBWWWWWWB",
+    "BWWWWWWWWWWWWWWB",
+    "BBWWWWWWWWWWWWBB",
+    "BWWBBWWYYWWBBWWB",
+    "BBWWWWWWWWWWWWBB",
+    ".BWWWWWWWWWWWWB.",
+    "..BBBBBBBBBBBB..",
+    "................",
+    "................"
+  ];
+
+  let contadorFrames = 0;
+
+  function cenario(){
+    ctx.fillStyle='#120a24';ctx.fillRect(0,0,W,H);
+    ctx.fillStyle='#ffeef7';ctx.beginPath();ctx.arc(W*.82,H*.10,W*.07,0,7);ctx.fill();
+    const bs=[[.02,.28,.16],[.16,.20,.13],[.70,.24,.15],[.85,.32,.14],[.30,.16,.10],[.58,.18,.11]];
+    for(const b of bs){ctx.fillStyle='#1d1238';ctx.fillRect(W*b[0],H*b[1],W*b[2],H*.62);
+      ctx.fillStyle='#ffd76e';for(let r=0;r<8;r++)for(let c=0;c<3;c++)if((r*3+c)%3)ctx.fillRect(W*b[0]+8+c*W*b[2]/3.4,H*b[1]+12+r*H*.065,7,10);}
+    const neons=[[.05,.34,'#ff4f9a'],[.74,.30,'#37e6ff'],[.88,.42,'#ff4f9a'],[.20,.26,'#ff8fc0']];
+    for(const n of neons){ctx.shadowColor=n[2];ctx.shadowBlur=18;ctx.fillStyle=n[2];
+      ctx.fillRect(W*n[0],H*n[1],W*.045,H*.16);ctx.shadowBlur=0;}
+    ctx.fillStyle='#241547';ctx.fillRect(0,H*.86,W,H*.14);
+    ctx.fillStyle='#ff4f9a';for(let i=0;i<6;i++)ctx.fillRect(W*(.06+i*.17),H*.925,W*.08,4);
+    ctx.fillStyle='#ffd7ec';for(let i=0;i<26;i++){const sx=(i*137)%W,sy=(i*211)%H;if(Math.sin(contadorFrames/18+i)>0)ctx.fillRect(sx,sy,4,4);}
+  }
+
+  function desenharMatriz(matriz, deslocamentoY) {
+    const px = Math.floor(Math.min(W,H)/18);
+    const ox = (W - px*16)/2, oy = H*0.30 + deslocamentoY*px;
+    for (let y = 0; y < matriz.length; y++) {
+      for (let x = 0; x < matriz[y].length; x++) {
+        const cor = cores[matriz[y][x]];
+        if (cor) { ctx.fillStyle = cor; ctx.fillRect(ox + x*px, oy + y*px, px, px); }
+      }
+    }
+    // coraçãozinho pixelado pulsando
+    const hs = px*(0.9 + 0.15*Math.sin(contadorFrames/12));
+    const rows=['.XX.XX.','XXXXXXX','XXXXXXX','.XXXXX.','..XXX..','...X...'];
+    ctx.fillStyle='#ff4f9a';
+    rows.forEach((r,j)=>{[...r].forEach((ch,i)=>{if(ch==='X')ctx.fillRect(W*.78+(i-3)*hs,H*.24+(j-3)*hs,hs-1,hs-1);});});
+  }
+
+  function animar() {
+    contadorFrames++;
+    const flutuarY = 0; // sem flutuar
+    const estaPiscando = (contadorFrames % 120) > 105;
+    const matrizAtual = estaPiscando ? framePiscando : frameAberto;
+    cenario();
+    desenharMatriz(matrizAtual, flutuarY);
+    requestAnimationFrame(animar);
+  }
+  animar();
+</script>
+</body>
+</html>
